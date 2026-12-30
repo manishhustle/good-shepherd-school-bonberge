@@ -278,6 +278,10 @@ app.post('/api/admissions', (req, res) => {
   const lastGrade = sanitizeText(body.lastGrade, 60);
   const parentName = sanitizeText(body.parentName, 160);
   const parentPhone = sanitizeText(body.parentPhone, 40);
+  const parentEmail = sanitizeText(body.parentEmail, 160);
+  const rawDocUrl = sanitizeText(body.documentUrl, 500);
+  const documentUrl =
+    rawDocUrl.startsWith('https://') || rawDocUrl.startsWith('http://') ? rawDocUrl : '';
   const notes = sanitizeText(body.notes, 1000);
   const privacyConsent = Boolean(body.privacyConsent);
   const attachmentName = sanitizeText(body.attachmentName, 200);
@@ -316,6 +320,8 @@ app.post('/api/admissions', (req, res) => {
     lastGrade: admissionType === 'transfer' ? lastGrade : '',
     parentName,
     parentPhone,
+    parentEmail,
+    documentUrl,
     notes,
     privacyConsent,
     attachmentName,
@@ -362,7 +368,8 @@ app.post('/api/inquiries', (req, res) => {
   const name = sanitizeText(body.name, 160);
   const email = sanitizeText(body.email, 160);
   const phone = sanitizeText(body.phone, 40);
-  const subject = sanitizeText(body.subject, 160) || 'General Inquiry';
+  const inquiryType = sanitizeText(body.inquiryType, 100) || sanitizeText(body.subject, 160) || 'General Inquiry';
+  const subject = sanitizeText(body.subject, 160) || inquiryType;
   const message = sanitizeText(body.message, 2000);
   const source = sanitizeText(body.source, 40) || 'contact';
 
@@ -377,6 +384,7 @@ app.post('/api/inquiries', (req, res) => {
     name,
     email,
     phone,
+    inquiryType,
     subject,
     message,
     source,

@@ -4,10 +4,10 @@ interface SchoolCrestProps {
 }
 
 export function SchoolCrest({ className = 'w-10 h-10', variant = 'default' }: SchoolCrestProps) {
-  const shieldFill = variant === 'inverted' ? '#FAF8F5' : '#1B4332';
-  const innerStroke = variant === 'inverted' ? '#D97706' : '#E5B454';
-  const motifColor = variant === 'inverted' ? '#1B4332' : '#FAF8F5';
-  const crossColor = variant === 'inverted' ? '#B45309' : '#F59E0B';
+  const shieldFill = variant === 'inverted' ? '#ffffff' : '#006d77';
+  const innerStroke = variant === 'inverted' ? '#11a99d' : '#a0d6d3';
+  const motifColor = variant === 'inverted' ? '#006d77' : '#ecf5f5';
+  const crossColor = variant === 'inverted' ? '#11a99d' : '#a0d6d3';
 
   return (
     <svg
@@ -15,7 +15,7 @@ export function SchoolCrest({ className = 'w-10 h-10', variant = 'default' }: Sc
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
-      aria-label="Good Shepherd Nursery & Primary School Crest"
+      aria-label="Good Shepherd School (BonBerge) Crest"
       role="img"
     >
       {/* Outer Shield */}
@@ -55,7 +55,7 @@ export function SchoolCrest({ className = 'w-10 h-10', variant = 'default' }: Sc
         fontSize="8.5"
         fontWeight="700"
         letterSpacing="1.2"
-        fontFamily="Plus Jakarta Sans, system-ui, sans-serif"
+        fontFamily="DM Sans, system-ui, sans-serif"
       >
         GSNPS
       </text>

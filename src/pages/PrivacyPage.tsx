@@ -10,11 +10,11 @@ export function PrivacyPage() {
         subtitle={`How ${SCHOOL_INFO.name} collects, safeguards, and handles personal information in compliance with Rwanda’s Law N° 058/2021 Relating to the Protection of Personal Data and Privacy.`}
       />
 
-      <section className="py-14 sm:py-20 bg-[#FAF8F5]">
+      <section className="py-14 sm:py-20 bg-[#ecf5f5]">
         <div className="mx-auto max-w-[820px] px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-[#E5DFD3] bg-white p-7 sm:p-10 space-y-7 text-[15px] leading-[1.8] text-[#57534E]">
+          <div className="rounded-2xl border border-[#d4e4e3] bg-white p-7 sm:p-10 space-y-7 text-[15px] leading-[1.8] text-[#334155]">
             <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#1B4332]">
+              <h2 className="font-display text-2xl font-semibold text-[#006d77]">
                 1. Information We Collect
               </h2>
               <p className="mt-2">
@@ -27,7 +27,7 @@ export function PrivacyPage() {
             </section>
 
             <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#1B4332]">
+              <h2 className="font-display text-2xl font-semibold text-[#006d77]">
                 2. Purpose &amp; Lawful Basis
               </h2>
               <p className="mt-2">
@@ -39,7 +39,7 @@ export function PrivacyPage() {
             </section>
 
             <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#1B4332]">
+              <h2 className="font-display text-2xl font-semibold text-[#006d77]">
                 3. Security &amp; Retention
               </h2>
               <p className="mt-2">
@@ -51,14 +51,14 @@ export function PrivacyPage() {
             </section>
 
             <section>
-              <h2 className="font-serif text-2xl font-semibold text-[#1B4332]">
+              <h2 className="font-display text-2xl font-semibold text-[#006d77]">
                 4. Your Rights Under Law N° 058/2021
               </h2>
               <p className="mt-2">
                 Parents and guardians have the right to request access to, correction of, or
                 deletion of their submitted personal data (subject to mandatory educational record
                 retention), and to withdraw consent by contacting the school administration at{' '}
-                <strong className="text-[#1C1917]">{SCHOOL_INFO.email}</strong> or visiting{' '}
+                <strong className="text-[#1e293b]">{SCHOOL_INFO.email}</strong> or visiting{' '}
                 {SCHOOL_INFO.fullAddress}.
               </p>
             </section>

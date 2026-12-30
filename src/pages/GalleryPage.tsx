@@ -5,9 +5,10 @@ export function GalleryPage() {
   return (
     <>
       <PageHeader
-        kicker="Photo Albums"
-        title="Campus Moments & School Life Gallery"
-        subtitle="Explore Graduation ceremonies, Radio Rwanda (RBA) and Senate excursions, bilingual classroom learning, and everyday joy at BonBerge."
+        kicker="Gallery"
+        breadcrumb="Gallery"
+        title="School Photo Gallery"
+        subtitle="Verified photographs from graduations, educational excursions, and campus life."
       />
       <GallerySection />
     </>

@@ -18,7 +18,6 @@ export interface TranslationDictionary {
     prospectiveParents: string;
     currentParents: string;
     portal: string;
-    staffCms: string;
   };
   nav: {
     home: string;
@@ -37,9 +36,9 @@ export interface TranslationDictionary {
     intro: string;
     startAdmission: string;
     explorePrograms: string;
-    statLearners: string;
-    statPassRate: string;
-    statFullPath: string;
+    statFounded: string;
+    statPioneer: string;
+    statClasses: string;
   };
   admissions: {
     kicker: string;
@@ -99,6 +98,10 @@ export interface TranslationDictionary {
     privacyPolicy: string;
     applyNow: string;
   };
+  whatsapp: {
+    floatingLabel: string;
+    floatingGreeting: string;
+  };
   common: {
     readMore: string;
     close: string;
@@ -115,7 +118,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       prospectiveParents: 'Prospective Parents',
       currentParents: 'Current Parents',
       portal: 'Students & Alumni Portal',
-      staffCms: 'Staff CMS',
     },
     nav: {
       home: 'Home',
@@ -130,14 +132,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       applyNow: 'Apply Now',
     },
     hero: {
-      headline: 'Nurturing bright, God-fearing minds for tomorrow.',
+      headline: 'Good Shepherd School (BonBerge)',
       intro:
         'A private Christian school in Amarembo 1 Village, Nyabisindu, Remera, Kigali offering the Rwandan Competence-Based Curriculum (CBC) from Nursery 1 through Primary 6.',
       startAdmission: 'Start Admission',
       explorePrograms: 'Explore Academics',
-      statLearners: 'Active Learners',
-      statPassRate: 'P6 Pass Rate',
-      statFullPath: 'CBC Pathway',
+      statFounded: 'Founded in Kigali',
+      statPioneer: 'Pioneer PLE cohort',
+      statClasses: 'Nursery & Primary classes',
     },
     admissions: {
       kicker: 'Admissions',
@@ -188,18 +190,22 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       subject: 'Subject',
       message: 'Message',
       sendBtn: 'Send Message',
-      whatsappBtn: 'WhatsApp Admissions',
-      callBtn: 'Call Office',
+      whatsappBtn: 'Chat on WhatsApp',
+      callBtn: 'Call',
       getDirections: 'Get Directions',
     },
     footer: {
       tagline:
-        'Founded in 2001/2002 under Good Shepherd Community Church. Raising disciplined, bilingual, and God-fearing future leaders in Kigali.',
+        'Good Shepherd Nursery and Primary School (BonBerge) — Founded in 2001/2002 under Good Shepherd Community Church in Amarembo 1 Village, Nyabisindu Cell, Remera Sector, Gasabo District, Kigali.',
       explore: 'Explore',
       audiences: 'Portals & Hubs',
       admissions: 'Admissions',
       privacyPolicy: 'Privacy Policy',
       applyNow: 'Apply Now',
+    },
+    whatsapp: {
+      floatingLabel: 'Chat on WhatsApp',
+      floatingGreeting: 'Hello Good Shepherd Nursery and Primary School (BonBerge), I would like to inquire about admissions.',
     },
     common: {
       readMore: 'Read Article',
@@ -215,7 +221,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       prospectiveParents: 'Ababyeyi bashya',
       currentParents: 'Ababyeyi basanzwe',
       portal: 'Ihuriro ry’Abanyeshuri n’Abize',
-      staffCms: 'CMS y’Abakozi',
     },
     nav: {
       home: 'Ahabanza',
@@ -230,14 +235,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       applyNow: 'Iyandikishe',
     },
     hero: {
-      headline: 'Turera abana bafite ubwenge n’indangagaciro za gikristo.',
+      headline: 'Good Shepherd School (BonBerge)',
       intro:
         'Ishuri ryigenga rya gikristo riherereye mu Mudugudu wa Amarembo 1, Akagari ka Nyabisindu, Umurenge wa Remera, Kigali. Ritanga amasomo y’Ikiburamwaka (N1–N3) n’Abanza (P1–P6) mu Nteganyanyigisho ya CBC.',
       startAdmission: 'Tangira Kwiyandikisha',
       explorePrograms: 'Reba Amasomo',
-      statLearners: 'Abanyeshuri',
-      statPassRate: 'Gutsinda P6',
-      statFullPath: 'Ikiciro cyose',
+      statFounded: 'Ryashinzwe i Kigali',
+      statPioneer: 'Icyiciro cya mbere cya PLE',
+      statClasses: 'Ikiburamwaka n’Abanza',
     },
     admissions: {
       kicker: 'Kwiyandikisha',
@@ -288,18 +293,22 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       subject: 'Impamvu y’Ubutumwa',
       message: 'Ubutumwa',
       sendBtn: 'Ohereza Ubutumwa',
-      whatsappBtn: 'WhatsApp y’Ishuri',
-      callBtn: 'Hamagara Ibiro',
+      whatsappBtn: 'Twandikire kuri WhatsApp',
+      callBtn: 'Hamagara',
       getDirections: 'Reba Inzira',
     },
     footer: {
       tagline:
-        'Yashinzwe mu 2001/2002 munsi ya Good Shepherd Community Church. Turera abayobozi b’ejo hazaza bafite ubumenyi n’ubupfura.',
+        'Good Shepherd Nursery and Primary School (BonBerge) — Yashinzwe mu 2001/2002 munsi ya Good Shepherd Community Church mu Mudugudu wa Amarembo 1, Nyabisindu, Remera, Gasabo, Kigali.',
       explore: 'Ibindi Bice',
       audiences: 'Amahuriro',
       admissions: 'Kwiyandikisha',
       privacyPolicy: 'Amabwiriza y’Ibanga',
       applyNow: 'Iyandikishe',
+    },
+    whatsapp: {
+      floatingLabel: 'WhatsApp',
+      floatingGreeting: 'Muraho Good Shepherd Nursery and Primary School (BonBerge), nifuzaga kubaza ibijyanye no kwiyandikisha.',
     },
     common: {
       readMore: 'Soma Inkuru',
@@ -315,7 +324,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       prospectiveParents: 'Wazazi Wapya',
       currentParents: 'Wazazi Waliopo',
       portal: 'Lango la Wanafunzi & Wahitimu',
-      staffCms: 'CMS ya Wafanyakazi',
     },
     nav: {
       home: 'Nyumbani',
@@ -330,14 +338,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       applyNow: 'Omba Sasa',
     },
     hero: {
-      headline: 'Tunalea akili angavu zinazomcha Mungu kwa kesho iliyo njema.',
+      headline: 'Good Shepherd School (BonBerge)',
       intro:
         'Shule binafsi ya Kikristo katika Kijiji cha Amarembo 1, Nyabisindu, Remera, Kigali inayotoa Mtaala wa CBC wa Rwanda kuanzia Chekechea (N1–N3) hadi Msingi (P1–P6).',
       startAdmission: 'Anza Usajili',
       explorePrograms: 'Tazama Masomo',
-      statLearners: 'Wanafunzi',
-      statPassRate: 'Ufaulu wa P6',
-      statFullPath: 'Safari ya CBC',
+      statFounded: 'Ilianzishwa Kigali',
+      statPioneer: 'Kikundi cha kwanza cha PLE',
+      statClasses: 'Chekechea & Msingi',
     },
     admissions: {
       kicker: 'Usajili',
@@ -388,18 +396,22 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       subject: 'Mada',
       message: 'Ujumbe',
       sendBtn: 'Tuma Ujumbe',
-      whatsappBtn: 'WhatsApp ya Usajili',
+      whatsappBtn: 'Zungumza kwa WhatsApp',
       callBtn: 'Piga Simu',
       getDirections: 'Pata Maelekezo',
     },
     footer: {
       tagline:
-        'Ilianzishwa 2001/2002 chini ya Good Shepherd Community Church. Tunalea viongozi bora wenye nidhamu na lugha mbili.',
+        'Good Shepherd Nursery and Primary School (BonBerge) — Ilianzishwa 2001/2002 chini ya Good Shepherd Community Church, Amarembo 1, Nyabisindu, Remera, Gasabo, Kigali.',
       explore: 'Kurasa',
       audiences: 'Malango',
       admissions: 'Usajili',
       privacyPolicy: 'Sera ya Faragha',
       applyNow: 'Omba Sasa',
+    },
+    whatsapp: {
+      floatingLabel: 'WhatsApp',
+      floatingGreeting: 'Habari Good Shepherd Nursery and Primary School (BonBerge), ningependa kuuliza kuhusu usajili wa wanafunzi.',
     },
     common: {
       readMore: 'Soma Zaidi',
@@ -415,7 +427,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       prospectiveParents: 'Futurs Parents',
       currentParents: 'Parents Actuels',
       portal: 'Portail Élèves & Anciens',
-      staffCms: 'CMS Personnel',
     },
     nav: {
       home: 'Accueil',
@@ -430,14 +441,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       applyNow: 'Postuler',
     },
     hero: {
-      headline: 'Former des esprits brillants et craignant Dieu pour demain.',
+      headline: 'Good Shepherd School (BonBerge)',
       intro:
         'Une école chrétienne privée située à Amarembo 1, Nyabisindu, Remera, Kigali, offrant le Programme National CBC du Rwanda de la Maternelle (N1–N3) à la Primaire 6 (P1–P6).',
       startAdmission: 'Commencer l’Admission',
       explorePrograms: 'Découvrir les Programmes',
-      statLearners: 'Élèves Actifs',
-      statPassRate: 'Réussite P6',
-      statFullPath: 'Parcours CBC',
+      statFounded: 'Fondée à Kigali',
+      statPioneer: 'Première cohorte PLE',
+      statClasses: 'Maternelle & Primaire',
     },
     admissions: {
       kicker: 'Admissions',
@@ -488,18 +499,22 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       subject: 'Objet',
       message: 'Message',
       sendBtn: 'Envoyer',
-      whatsappBtn: 'WhatsApp Admissions',
-      callBtn: 'Appeler le Bureau',
+      whatsappBtn: 'Discuter sur WhatsApp',
+      callBtn: 'Appeler',
       getDirections: 'Itinéraire',
     },
     footer: {
       tagline:
-        'Fondée en 2001/2002 sous Good Shepherd Community Church. Former des leaders bilingues, disciplinés et intègres à Kigali.',
+        'Good Shepherd Nursery and Primary School (BonBerge) — Fondée en 2001/2002 sous Good Shepherd Community Church à Amarembo 1, Nyabisindu, Remera, Gasabo, Kigali.',
       explore: 'Explorer',
       audiences: 'Portails',
       admissions: 'Admissions',
       privacyPolicy: 'Confidentialité',
       applyNow: 'Postuler',
+    },
+    whatsapp: {
+      floatingLabel: 'WhatsApp',
+      floatingGreeting: 'Bonjour Good Shepherd Nursery and Primary School (BonBerge), je souhaite obtenir des renseignements sur les inscriptions.',
     },
     common: {
       readMore: 'Lire l’article',

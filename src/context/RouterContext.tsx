@@ -9,73 +9,74 @@ interface RouteSeoMeta {
 
 const ROUTE_SEO: Record<RoutePath, RouteSeoMeta> = {
   '/': {
-    title: 'Good Shepherd Nursery & Primary School (BonBerge) — Kigali',
+    title: 'Good Shepherd School (BonBerge) — Remera, Gasabo, Kigali',
     description:
-      'Private Christian CBC school in Amarembo 1 Village, Nyabisindu, Remera, Kigali. Nursery 1–3 and Primary 1–6 founded 2001/2002.',
+      'Private Nursery (N1–N3) and Primary (P1–P6) school following the Rwandan National Curriculum in Amarembo 1 Village, Nyabisindu Cell, Remera Sector, Gasabo District, Kigali.',
   },
   '/about': {
-    title: 'About Us & History | Good Shepherd (BonBerge) Kigali',
+    title: 'About Us & Founding History | Good Shepherd School (BonBerge)',
     description:
-      'Discover our founding in 2001/2002 under Good Shepherd Community Church, leadership, mission, vision, and 2006 pioneer national exam class.',
+      'Opened in 2001/2002 under Good Shepherd Community Church by Bishop Simon Nziramakenga and Mum Jolie (Kedress Nziramakenga) in Remera, Gasabo, Kigali.',
   },
   '/academics': {
-    title: 'Academics & CBC Programs | Good Shepherd (BonBerge)',
+    title: 'Academics (Nursery & Primary) | Good Shepherd School (BonBerge)',
     description:
-      'Explore Nursery (N1–N3, ages 3–6) and Primary (P1–P6, ages 6–12) under the Rwandan National Competence-Based Curriculum in Remera, Kigali.',
+      'Rwandan National Curriculum for Nursery 1–3 (ages 3–6) and Primary 1–6 (ages 6–12) in Nyabisindu Cell, Remera Sector, Gasabo District, Kigali.',
   },
   '/admissions': {
-    title: 'Admissions & SDMS Transfer Form | Good Shepherd (BonBerge)',
+    title: 'Admissions & SDMS Transfer Form | Good Shepherd School (BonBerge)',
     description:
-      'Apply online for New Beginners and SDMS Transfer Students, download PDF school forms, or submit an admissions inquiry.',
+      'Apply online for Nursery 1 (age 3+ with Birth Certificate) or Transfer Students (N2–P6 with Rwanda SDMS Code) in Remera, Gasabo, Kigali.',
   },
   '/news': {
-    title: 'School News & Updates | Good Shepherd (BonBerge)',
+    title: 'School News | Good Shepherd School (BonBerge)',
     description:
-      'Read the latest announcements, graduation highlights, excursions, and academic achievements from Good Shepherd (BonBerge) Kigali.',
+      'Official news and announcements from Good Shepherd School (BonBerge) in Remera, Gasabo, Kigali.',
   },
   '/events': {
-    title: 'School Events | Good Shepherd (BonBerge) Kigali',
+    title: 'School Events | Good Shepherd School (BonBerge)',
     description:
-      'Stay informed about upcoming parent meetings, educational excursions, graduations, and examination dates.',
+      'Upcoming Term 1, Term 2, and Term 3 school events in Amarembo 1 Village, Nyabisindu, Remera, Kigali.',
   },
   '/calendar': {
-    title: 'Academic Calendar (Sep–Jul) | Good Shepherd (BonBerge)',
+    title: 'School Calendar (Sep–Jul) | Good Shepherd School (BonBerge)',
     description:
-      'Three-term Rwandan academic calendar (Term 1 Sep–Dec, Term 2 Jan–Apr, Term 3 Apr–Jul) synchronized with school events.',
+      'Three-term Rwandan academic calendar (Term 1: Sep–Dec, Term 2: Jan–Apr, Term 3: Apr–Jul) for Good Shepherd School (BonBerge).',
   },
   '/gallery': {
-    title: 'Campus Gallery & Albums | Good Shepherd (BonBerge)',
+    title: 'Gallery | Good Shepherd School (BonBerge)',
     description:
-      'Browse graduation ceremonies, Radio Rwanda & Senate field trips, and daily classroom life at BonBerge.',
+      'School albums and community photographs from Good Shepherd School (BonBerge) in Remera, Gasabo, Kigali.',
   },
   '/contact': {
-    title: 'Contact Us & Campus Map | Good Shepherd (BonBerge)',
+    title: 'Contact Us | Good Shepherd School (BonBerge)',
     description:
-      'Visit us at Amarembo 1 Village, Nyabisindu Cell, Remera Sector, Gasabo District, Kigali. Phone, WhatsApp, and map directions.',
+      'Visit Good Shepherd School (BonBerge) at Amarembo 1 Village, Nyabisindu Cell, Remera Sector, Gasabo District, Kigali, Rwanda.',
   },
   '/prospective-parents': {
-    title: 'Prospective Parents Hub | Good Shepherd (BonBerge)',
+    title: 'Prospective Parents | Good Shepherd School (BonBerge)',
     description:
-      'Admissions guide, age requirements, required documents, fee overview, and campus tour booking for new families.',
+      'Admissions rules, age eligibility (N1–P6), required documents, and inquiry form for new families in Remera, Kigali.',
   },
   '/current-parents': {
-    title: 'Current Parents Hub | Good Shepherd (BonBerge)',
+    title: 'Current Parents | Good Shepherd School (BonBerge)',
     description:
-      'Term dates, school notices, circulars, daily school rhythm, and quick portal access for current BonBerge families.',
+      'Academic calendar (Sep–Jul), school notices, and portal information for current families in Remera, Gasabo, Kigali.',
   },
   '/portal': {
-    title: 'Students, Parents & Alumni Portal | Good Shepherd (BonBerge)',
+    title: 'Students & Alumni Portal | Good Shepherd School (BonBerge)',
     description:
-      'Unified school management portal gateway for Current Parents, Students, Alumni, and Staff.',
+      'Role-based portal gateway for Current Parents, Students, Alumni, and Staff of Good Shepherd School (BonBerge).',
   },
   '/admin': {
-    title: 'Staff CMS Dashboard | Good Shepherd (BonBerge)',
-    description: 'Protected staff content management dashboard for Good Shepherd (BonBerge).',
+    title: 'Staff CMS | Good Shepherd School (BonBerge)',
+    description:
+      'Protected Staff Content Management System for Good Shepherd School (BonBerge).',
   },
   '/privacy': {
-    title: 'Privacy Policy (Law N° 058/2021) | Good Shepherd (BonBerge)',
+    title: 'Privacy Policy (Law N° 058/2021) | Good Shepherd School (BonBerge)',
     description:
-      'Personal data protection and privacy policy compliant with Rwanda Law N° 058/2021.',
+      'Personal data protection notice compliant with Rwanda Law N° 058/2021.',
   },
 };
 

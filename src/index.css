@@ -1,32 +1,57 @@
 @import "tailwindcss";
 
 @theme {
-  --color-forest: #1B4332;
-  --color-forest-dark: #143326;
-  --color-forest-deep: #10281E;
-  --color-forest-soft: #E9F0EC;
-  --color-ivory: #FAF8F5;
-  --color-linen: #F2EEE6;
-  --color-border-warm: #E5DFD3;
-  --color-gold: #D97706;
-  --color-gold-dark: #B45309;
-  --color-gold-soft: #FEF3C7;
-  --color-ink: #1C1917;
-  --color-ink-muted: #57534E;
-  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-wag-primary: #11a99d;
+  --color-wag-secondary: #001524;
+  --color-wag-base: #006d77;
+  --color-wag-base-dark: #005259;
+  --color-wag-tertiary: #a0d6d3;
+  --color-wag-bg: #ecf5f5;
+  --color-wag-contrast: #e1d9d2;
+  --color-wag-amber: #ffba52;
+  --color-wag-espresso: #4e3e29;
+  --color-wag-coral: #e76f51;
+  --color-wag-mint: #57cc99;
+  --color-wag-taupe: #716557;
+  --color-wag-border: #d4e4e3;
+  --font-serif: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --header-h: 76px;
+  --wag-primary: #11a99d;
+  --wag-secondary: #001524;
+  --wag-base: #006d77;
+  --wag-tertiary: #a0d6d3;
+  --wag-secondary-bg: #ecf5f5;
+  --wag-contrast: #e1d9d2;
+  --wag-amber: #ffba52;
+  --wag-espresso: #4e3e29;
+  --wag-coral: #e76f51;
+  --wag-link: #57cc99;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --header-h: 68px;
+  }
 }
 
 @layer base {
   html {
-    font-family: var(--font-sans);
-    background-color: #FAF8F5;
-    color: #1C1917;
-    scroll-padding-top: 84px;
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+    background-color: #ffffff;
+    color: #001524;
+    scroll-padding-top: 120px;
   }
 
-  h1, h2, h3, h4, .font-display {
-    font-family: var(--font-serif);
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
     text-wrap: balance;
   }
 
@@ -35,16 +60,86 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #D97706;
+    outline: 2px solid #ffba52;
     outline-offset: 2px;
   }
+}
+
+/* Hamburger menu icon animations */
+.sa-menu-icon {
+  width: 24px;
+  height: 24px;
+  display: block;
+  position: relative;
+}
+
+.sa-menu-icon span {
+  background-color: #006d77;
+  border-radius: 2px;
+  width: 100%;
+  height: 2px;
+  transition: transform 0.25s ease, top 0.25s ease, opacity 0.2s ease;
+  display: block;
+  position: absolute;
+  left: 0;
+}
+
+.sa-menu-icon span:first-child {
+  top: 4px;
+}
+
+.sa-menu-icon span:nth-child(2) {
+  top: 11px;
+}
+
+.sa-menu-icon span:nth-child(3) {
+  top: 18px;
+}
+
+.sa-menu-toggle.is-open .sa-menu-icon span:first-child {
+  top: 11px;
+  transform: rotate(45deg);
+}
+
+.sa-menu-toggle.is-open .sa-menu-icon span:nth-child(2) {
+  opacity: 0;
+}
+
+.sa-menu-toggle.is-open .sa-menu-icon span:nth-child(3) {
+  top: 11px;
+  transform: rotate(-45deg);
+}
+
+/* wagrwanda.org signature rounded pill button */
+.wag-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 100px;
+  background-color: #006d77;
+  color: #ffffff;
+  font-weight: 500;
+  padding: 12px 24px;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.wag-btn:hover {
+  background-color: #ffba52;
+  color: #4e3e29;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  *, *::before, *::after {
+  .sa-menu-icon span {
+    transition: none !important;
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

@@ -40,7 +40,7 @@ export function SmartImage({
     if (variant === 'portrait') {
       return (
         <div
-          className={`relative flex flex-col items-center justify-center bg-[#1B4332] text-[#FAF8F5] select-none overflow-hidden ${className}`}
+          className={`relative flex flex-col items-center justify-center bg-[#006d77] text-[#ecf5f5] select-none overflow-hidden ${className}`}
           role="img"
           aria-label={alt}
         >
@@ -48,20 +48,20 @@ export function SmartImage({
             className="absolute inset-0 opacity-20"
             style={{
               backgroundImage:
-                'radial-gradient(circle at 20% 20%, #D97706 0%, transparent 55%), radial-gradient(circle at 80% 80%, #2D6A4F 0%, transparent 60%)',
+                'radial-gradient(circle at 20% 20%, #11a99d 0%, transparent 55%), radial-gradient(circle at 80% 80%, #2D6A4F 0%, transparent 60%)',
             }}
           />
           <div className="relative z-10 flex flex-col items-center justify-center px-3 text-center">
-            <span className="font-serif font-semibold tracking-wide text-[#FAF8F5] text-xl leading-none">
+            <span className="font-display font-semibold tracking-wide text-[#ecf5f5] text-xl leading-none">
               {initials || 'GS'}
             </span>
             {fallbackTitle && (
-              <span className="mt-2 text-xs font-medium text-[#FAF8F5]/90 leading-snug">
+              <span className="mt-2 text-xs font-medium text-[#ecf5f5]/90 leading-snug">
                 {fallbackTitle}
               </span>
             )}
             {fallbackSubtitle && (
-              <span className="mt-0.5 text-[11px] text-[#F59E0B] leading-snug">
+              <span className="mt-0.5 text-[11px] text-[#a0d6d3] leading-snug">
                 {fallbackSubtitle}
               </span>
             )}
@@ -72,16 +72,16 @@ export function SmartImage({
 
     return (
       <div
-        className={`relative flex flex-col items-center justify-center bg-gradient-to-br from-[#1B4332] via-[#224F3C] to-[#122D21] text-[#FAF8F5] p-6 text-center overflow-hidden ${className}`}
+        className={`relative flex flex-col items-center justify-center bg-gradient-to-br from-[#006d77] via-[#224F3C] to-[#122D21] text-[#ecf5f5] p-6 text-center overflow-hidden ${className}`}
         role="img"
         aria-label={alt}
       >
-        <GraduationCap className="w-10 h-10 text-[#F59E0B] mb-3 opacity-90" strokeWidth={1.5} />
-        <p className="font-serif text-lg font-medium leading-snug max-w-xs">
+        <GraduationCap className="w-10 h-10 text-[#a0d6d3] mb-3 opacity-90" strokeWidth={1.5} />
+        <p className="font-display text-lg font-medium leading-snug max-w-xs">
           {fallbackTitle || alt}
         </p>
         {fallbackSubtitle && (
-          <p className="mt-1.5 text-xs text-[#FAF8F5]/75">{fallbackSubtitle}</p>
+          <p className="mt-1.5 text-xs text-[#ecf5f5]/75">{fallbackSubtitle}</p>
         )}
       </div>
     );

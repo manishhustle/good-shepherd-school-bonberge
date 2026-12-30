@@ -1,9 +1,9 @@
 /**
- * Clean analytics hook ready for Google Analytics (GA4).
- * Set VITE_GA_MEASUREMENT_ID in environment variables to enable live tracking.
+ * Google Analytics (GA4) loader.
+ * Reads VITE_GA_MEASUREMENT_ID (e.g. G-BONBERGE01) from environment variables.
  */
 
-const GA_ID = import.meta.env.VITE_GA_MEASUREMENT_ID as string | undefined;
+const GA_ID = ((import.meta.env.VITE_GA_MEASUREMENT_ID as string | undefined) || '').trim();
 let initialized = false;
 
 declare global {
@@ -14,7 +14,9 @@ declare global {
 }
 
 export function initAnalytics(): void {
-  if (initialized || !GA_ID || typeof window === 'undefined') return;
+  if (initialized || !GA_ID || GA_ID.toLowerCase() === 'none' || typeof window === 'undefined') {
+    return;
+  }
   initialized = true;
 
   window.dataLayer = window.dataLayer || [];

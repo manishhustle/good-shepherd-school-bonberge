@@ -35,7 +35,7 @@ function buildSimplePdf(title: string, subtitle: string, sections: { heading: st
   }
 
   lines.push(
-    'BT /F1 8 Tf 50 40 Td (Good Shepherd Nursery and Primary School (BonBerge) - Amarembo 1 Village, Nyabisindu, Remera, Kigali | NESA Code: 121302) Tj ET'
+    'BT /F1 8 Tf 50 40 Td (Good Shepherd Nursery and Primary School (BonBerge) - Amarembo 1 Village, Nyabisindu Cell, Remera Sector, Gasabo District, Kigali | NESA Code: 121302) Tj ET'
   );
 
   const streamContent = lines.join('\n');
@@ -116,7 +116,7 @@ export function downloadSchoolFormPdf(
         {
           heading: '5. Consent (Rwanda Law No. 058/2021)',
           lines: [
-            'I consent to Good Shepherd (BonBerge) processing this data solely for admission,',
+            'I consent to Good Shepherd Nursery and Primary School (BonBerge) processing this data solely for admission,',
             'educational placement, and statutory NESA/SDMS reporting.',
             'Signature: ____________________________   Date: ____/____/________',
           ],

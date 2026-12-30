@@ -8,7 +8,7 @@ import {
   RotateCcw,
   Upload,
 } from 'lucide-react';
-import { CLASS_OPTIONS, SCHOOL_INFO } from '../data/schoolData';
+import { buildWhatsAppUrl, CLASS_OPTIONS, SCHOOL_INFO } from '../data/schoolData';
 import { useLanguage } from '../context/LanguageContext';
 import { useRouter } from '../context/RouterContext';
 import { useCms } from '../context/CmsContext';
@@ -27,6 +27,7 @@ interface FormState {
   lastGrade: string;
   parentName: string;
   parentPhone: string;
+  parentEmail: string;
   notes: string;
   privacyConsent: boolean;
   attachmentName: string;
@@ -45,7 +46,7 @@ interface ReceiptState {
 export function AdmissionForm({ preselectedClass }: { preselectedClass?: string }) {
   const { t } = useLanguage();
   const { navigate } = useRouter();
-  const { submitAdmission } = useCms();
+  const { cms, submitAdmission, uploadMediaFile } = useCms();
 
   const [form, setForm] = useState<FormState>({
     studentName: '',
@@ -57,12 +58,14 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
     lastGrade: '',
     parentName: '',
     parentPhone: '',
+    parentEmail: '',
     notes: '',
     privacyConsent: false,
     attachmentName: '',
     attachmentType: '',
     website: '',
   });
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -95,24 +98,28 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
       attachmentName: '',
       attachmentType: '',
     }));
+    setSelectedFile(null);
     setErrors({});
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) {
+      setSelectedFile(null);
       updateField('attachmentName', '');
       updateField('attachmentType', '');
       return;
     }
     const maxBytes = 5 * 1024 * 1024;
     if (file.size > maxBytes) {
+      setSelectedFile(null);
       setErrors((prev) => ({
         ...prev,
         attachmentName: 'File must be under 5 MB (PDF, JPG, or PNG).',
       }));
       return;
     }
+    setSelectedFile(file);
     updateField('attachmentName', sanitizeInput(file.name, 180));
     updateField('attachmentType', file.type || 'document');
   };
@@ -160,6 +167,9 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
     if (digits.length < 9) {
       next.parentPhone = 'Please enter a valid phone or WhatsApp number (at least 9 digits).';
     }
+    if (form.parentEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.parentEmail.trim())) {
+      next.parentEmail = 'Please enter a valid email address or leave this field blank.';
+    }
     if (!form.privacyConsent) {
       next.privacyConsent =
         'You must agree to the Data Privacy Consent under Rwanda Law N° 058/2021 to proceed.';
@@ -178,6 +188,19 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
     }
 
     setSubmitting(true);
+    let documentUrl: string | undefined;
+    if (selectedFile) {
+      const uploadRes = await uploadMediaFile('admissions-docs', selectedFile, form.admissionType);
+      if (!uploadRes.ok) {
+        setSubmitting(false);
+        setSubmitError(uploadRes.error || 'Could not upload the required document.');
+        return;
+      }
+      if (uploadRes.url) {
+        documentUrl = uploadRes.url;
+      }
+    }
+
     const result = await submitAdmission({
       studentName: sanitizeInput(form.studentName, 160),
       dateOfBirth: form.dateOfBirth,
@@ -189,6 +212,8 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
       lastGrade: form.admissionType === 'transfer' ? sanitizeInput(form.lastGrade, 60) : '',
       parentName: sanitizeInput(form.parentName, 160),
       parentPhone: sanitizeInput(form.parentPhone, 40),
+      parentEmail: form.parentEmail.trim() ? sanitizeInput(form.parentEmail, 160) : undefined,
+      documentUrl,
       notes: sanitizeInput(form.notes, 1000),
       privacyConsent: form.privacyConsent,
       attachmentName: form.attachmentName,
@@ -225,6 +250,7 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
       ...(app.attachmentName ? [`Uploaded Document: ${app.attachmentName}`] : []),
       `Parent / Guardian: ${app.parentName}`,
       `Parent Phone / WhatsApp: ${app.parentPhone}`,
+      ...(app.parentEmail ? [`Parent Email: ${app.parentEmail}`] : []),
       ...(app.notes ? [`Notes: ${app.notes}`] : []),
       `Data Privacy Consent: Confirmed (Law N° 058/2021)`,
     ].join('\n');
@@ -232,9 +258,10 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
     setReceipt({
       application: app,
       formattedMessage,
-      whatsappUrl: `https://wa.me/${SCHOOL_INFO.whatsappNumber}?text=${encodeURIComponent(
+      whatsappUrl: buildWhatsAppUrl(
+        cms.contact.whatsappNumber || SCHOOL_INFO.whatsappNumber,
         formattedMessage
-      )}`,
+      ),
     });
   };
 
@@ -250,21 +277,21 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
   };
 
   const inputBase =
-    'mt-1.5 block w-full min-h-[46px] rounded-xl border bg-white px-4 py-2.5 text-[15px] text-[#1C1917] placeholder:text-[#A8A29E] transition-colors focus:border-[#1B4332]';
+    'mt-1.5 block w-full min-h-[46px] rounded-xl border bg-white px-4 py-2.5 text-[15px] text-[#1e293b] placeholder:text-[#A8A29E] transition-colors focus:border-[#006d77]';
 
   if (receipt) {
     const app = receipt.application;
     return (
-      <div className="rounded-2xl border border-[#E5DFD3] bg-white p-6 sm:p-8 lg:p-10 shadow-[0_12px_36px_rgba(27,67,50,0.05)] space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5DFD3] pb-6">
+      <div className="rounded-2xl border border-[#d4e4e3] bg-white p-6 sm:p-8 lg:p-10 shadow-[0_12px_36px_rgba(15,62,85,0.05)] space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#d4e4e3] pb-6">
           <div className="flex items-start gap-3.5">
-            <CheckCircle2 className="w-7 h-7 text-[#1B4332] shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-7 h-7 text-[#006d77] shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-serif text-2xl font-semibold text-[#1B4332]">
+              <h3 className="font-display text-2xl font-semibold text-[#006d77]">
                 Application Saved &amp; Ready
               </h3>
-              <p className="mt-1 text-sm text-[#57534E] tabular-nums">
-                Reference <strong className="text-[#1C1917]">{app.reference}</strong>
+              <p className="mt-1 text-sm text-[#334155] tabular-nums">
+                Reference <strong className="text-[#1e293b]">{app.reference}</strong>
               </p>
             </div>
           </div>
@@ -279,57 +306,58 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
                 dateOfBirth: '',
                 parentName: '',
                 parentPhone: '',
+                parentEmail: '',
                 notes: '',
                 privacyConsent: false,
               }));
             }}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#E5DFD3] bg-[#FAF8F5] px-4 py-2 text-xs font-semibold text-[#1C1917] hover:bg-[#F2EEE6] cursor-pointer"
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#d4e4e3] bg-[#ecf5f5] px-4 py-2 text-xs font-semibold text-[#1e293b] hover:bg-[#ecf5f5] cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             New Application
           </button>
         </div>
 
-        <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 rounded-xl border border-[#E5DFD3] bg-[#FAF8F5] p-5 text-sm">
+        <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 rounded-xl border border-[#d4e4e3] bg-[#ecf5f5] p-5 text-sm">
           <div>
-            <dt className="text-xs text-[#57534E]">{t.admissions.applicantType}</dt>
-            <dd className="mt-0.5 font-semibold text-[#1B4332]">
+            <dt className="text-xs text-[#334155]">{t.admissions.applicantType}</dt>
+            <dd className="mt-0.5 font-semibold text-[#006d77]">
               {app.admissionType === 'transfer' ? t.admissions.transferStudent : t.admissions.newBeginner}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-[#57534E]">{t.admissions.studentName}</dt>
-            <dd className="mt-0.5 font-semibold text-[#1C1917]">{app.studentName}</dd>
+            <dt className="text-xs text-[#334155]">{t.admissions.studentName}</dt>
+            <dd className="mt-0.5 font-semibold text-[#1e293b]">{app.studentName}</dd>
           </div>
           <div>
-            <dt className="text-xs text-[#57534E]">{t.admissions.applyingClass}</dt>
-            <dd className="mt-0.5 font-semibold text-[#1C1917]">{app.applyingClass}</dd>
+            <dt className="text-xs text-[#334155]">{t.admissions.applyingClass}</dt>
+            <dd className="mt-0.5 font-semibold text-[#1e293b]">{app.applyingClass}</dd>
           </div>
           {app.admissionType === 'transfer' && (
             <>
               <div>
-                <dt className="text-xs text-[#57534E]">SDMS Code</dt>
-                <dd className="mt-0.5 font-semibold text-[#1B4332] tabular-nums">{app.sdmsCode}</dd>
+                <dt className="text-xs text-[#334155]">SDMS Code</dt>
+                <dd className="mt-0.5 font-semibold text-[#006d77] tabular-nums">{app.sdmsCode}</dd>
               </div>
               <div>
-                <dt className="text-xs text-[#57534E]">{t.admissions.previousSchool}</dt>
-                <dd className="mt-0.5 font-semibold text-[#1C1917]">{app.previousSchool}</dd>
+                <dt className="text-xs text-[#334155]">{t.admissions.previousSchool}</dt>
+                <dd className="mt-0.5 font-semibold text-[#1e293b]">{app.previousSchool}</dd>
               </div>
               <div>
-                <dt className="text-xs text-[#57534E]">{t.admissions.lastGrade}</dt>
-                <dd className="mt-0.5 font-semibold text-[#1C1917]">{app.lastGrade}</dd>
+                <dt className="text-xs text-[#334155]">{t.admissions.lastGrade}</dt>
+                <dd className="mt-0.5 font-semibold text-[#1e293b]">{app.lastGrade}</dd>
               </div>
             </>
           )}
           <div>
-            <dt className="text-xs text-[#57534E]">Document Attached</dt>
-            <dd className="mt-0.5 font-semibold text-[#1C1917] truncate">
+            <dt className="text-xs text-[#334155]">Document Attached</dt>
+            <dd className="mt-0.5 font-semibold text-[#1e293b] truncate">
               {app.attachmentName || '—'}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-[#57534E]">{t.admissions.parentName}</dt>
-            <dd className="mt-0.5 font-semibold text-[#1C1917]">
+            <dt className="text-xs text-[#334155]">{t.admissions.parentName}</dt>
+            <dd className="mt-0.5 font-semibold text-[#1e293b]">
               {app.parentName} ({app.parentPhone})
             </dd>
           </div>
@@ -340,7 +368,7 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
             href={receipt.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#1B4332] px-7 py-3 text-sm font-semibold text-[#FAF8F5] hover:bg-[#143326]"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#006d77] px-7 py-3 text-sm font-semibold text-[#ecf5f5] hover:bg-[#005259]"
           >
             <MessageCircle className="w-4 h-4" />
             Send via WhatsApp
@@ -349,7 +377,7 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[#1B4332]/25 bg-white px-6 py-3 text-sm font-semibold text-[#1B4332] hover:bg-[#F2EEE6] cursor-pointer"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[#006d77]/25 bg-white px-6 py-3 text-sm font-semibold text-[#006d77] hover:bg-[#ecf5f5] cursor-pointer"
           >
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             {copied ? 'Copied Summary' : 'Copy Summary'}
@@ -363,7 +391,7 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-2xl border border-[#E5DFD3] bg-white p-6 sm:p-8 lg:p-10 shadow-[0_12px_36px_rgba(27,67,50,0.05)] space-y-6"
+      className="rounded-2xl border border-[#d4e4e3] bg-white p-6 sm:p-8 lg:p-10 shadow-[0_12px_36px_rgba(15,62,85,0.05)] space-y-6"
     >
       {/* Honeypot */}
       <div className="hidden" aria-hidden="true">
@@ -378,24 +406,24 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
         />
       </div>
 
-      <div className="border-b border-[#E5DFD3] pb-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-        <h3 className="font-serif text-2xl font-semibold text-[#1B4332]">
+      <div className="border-b border-[#d4e4e3] pb-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+        <h3 className="font-display text-2xl font-semibold text-[#006d77]">
           {t.admissions.formTitle}
         </h3>
-        <p className="text-xs text-[#57534E]">{t.admissions.requiredNote}</p>
+        <p className="text-xs text-[#334155]">{t.admissions.requiredNote}</p>
       </div>
 
       {/* Applicant Type Selector */}
       <fieldset>
-        <legend className="text-sm font-semibold text-[#1C1917]">
+        <legend className="text-sm font-semibold text-[#1e293b]">
           {t.admissions.applicantType} <span className="text-red-600">*</span>
         </legend>
         <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <label
             className={`flex min-h-[64px] cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${
               form.admissionType === 'new'
-                ? 'border-[#1B4332] bg-[#E9F0EC]/70'
-                : 'border-[#D6CFC2] bg-white hover:bg-[#FAF8F5]'
+                ? 'border-[#006d77] bg-[#ecf5f5]/70'
+                : 'border-[#cbd5e1] bg-white hover:bg-[#ecf5f5]'
             }`}
           >
             <input
@@ -404,13 +432,13 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
               value="new"
               checked={form.admissionType === 'new'}
               onChange={() => switchType('new')}
-              className="mt-1 h-4 w-4 accent-[#1B4332]"
+              className="mt-1 h-4 w-4 accent-[#006d77]"
             />
             <div>
-              <span className="block text-sm font-semibold text-[#1B4332]">
+              <span className="block text-sm font-semibold text-[#006d77]">
                 {t.admissions.newBeginner}
               </span>
-              <span className="block mt-0.5 text-xs text-[#57534E]">
+              <span className="block mt-0.5 text-xs text-[#334155]">
                 {t.admissions.newBeginnerHint}
               </span>
             </div>
@@ -419,8 +447,8 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
           <label
             className={`flex min-h-[64px] cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${
               form.admissionType === 'transfer'
-                ? 'border-[#1B4332] bg-[#E9F0EC]/70'
-                : 'border-[#D6CFC2] bg-white hover:bg-[#FAF8F5]'
+                ? 'border-[#006d77] bg-[#ecf5f5]/70'
+                : 'border-[#cbd5e1] bg-white hover:bg-[#ecf5f5]'
             }`}
           >
             <input
@@ -429,13 +457,13 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
               value="transfer"
               checked={form.admissionType === 'transfer'}
               onChange={() => switchType('transfer')}
-              className="mt-1 h-4 w-4 accent-[#1B4332]"
+              className="mt-1 h-4 w-4 accent-[#006d77]"
             />
             <div>
-              <span className="block text-sm font-semibold text-[#1B4332]">
+              <span className="block text-sm font-semibold text-[#006d77]">
                 {t.admissions.transferStudent}
               </span>
-              <span className="block mt-0.5 text-xs text-[#57534E]">
+              <span className="block mt-0.5 text-xs text-[#334155]">
                 {t.admissions.transferStudentHint}
               </span>
             </div>
@@ -445,7 +473,7 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div>
-          <label htmlFor="adm-studentName" className="block text-sm font-semibold text-[#1C1917]">
+          <label htmlFor="adm-studentName" className="block text-sm font-semibold text-[#1e293b]">
             {t.admissions.studentName} <span className="text-red-600">*</span>
           </label>
           <input
@@ -454,7 +482,7 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
             value={form.studentName}
             onChange={(e) => updateField('studentName', e.target.value)}
             placeholder="e.g., Uwase Keza Marie"
-            className={`${inputBase} ${errors.studentName ? 'border-red-500' : 'border-[#D6CFC2]'}`}
+            className={`${inputBase} ${errors.studentName ? 'border-red-500' : 'border-[#cbd5e1]'}`}
           />
           {errors.studentName && (
             <p role="alert" className="mt-1.5 text-xs font-medium text-red-600">
@@ -464,7 +492,7 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
         </div>
 
         <div>
-          <label htmlFor="adm-dob" className="block text-sm font-semibold text-[#1C1917]">
+          <label htmlFor="adm-dob" className="block text-sm font-semibold text-[#1e293b]">
             {t.admissions.dob} <span className="text-red-600">*</span>
           </label>
           <input
@@ -473,11 +501,11 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
             value={form.dateOfBirth}
             onChange={(e) => updateField('dateOfBirth', e.target.value)}
             className={`${inputBase} tabular-nums ${
-              errors.dateOfBirth ? 'border-red-500' : 'border-[#D6CFC2]'
+              errors.dateOfBirth ? 'border-red-500' : 'border-[#cbd5e1]'
             }`}
           />
           {form.admissionType === 'new' && !errors.dateOfBirth && (
-            <p className="mt-1 text-xs text-[#57534E]">{t.admissions.dobHintNew}</p>
+            <p className="mt-1 text-xs text-[#334155]">{t.admissions.dobHintNew}</p>
           )}
           {errors.dateOfBirth && (
             <p role="alert" className="mt-1.5 text-xs font-medium text-red-600">
@@ -487,14 +515,14 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
         </div>
 
         <div className="md:col-span-2">
-          <label htmlFor="adm-class" className="block text-sm font-semibold text-[#1C1917]">
+          <label htmlFor="adm-class" className="block text-sm font-semibold text-[#1e293b]">
             {t.admissions.applyingClass} <span className="text-red-600">*</span>
           </label>
           <select
             id="adm-class"
             value={form.applyingClass}
             onChange={(e) => updateField('applyingClass', e.target.value)}
-            className={`${inputBase} border-[#D6CFC2]`}
+            className={`${inputBase} border-[#cbd5e1]`}
           >
             {CLASS_OPTIONS.map((cls) => (
               <option key={cls} value={cls}>
@@ -507,9 +535,9 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
 
       {/* Conditional Transfer Student Block (Rwanda SDMS) */}
       {form.admissionType === 'transfer' && (
-        <div className="rounded-xl border border-[#D97706]/45 bg-[#FEF3C7]/35 p-5 space-y-5">
+        <div className="rounded-xl border border-[#11a99d]/45 bg-[#ecf5f5]/35 p-5 space-y-5">
           <div>
-            <label htmlFor="adm-sdms" className="block text-sm font-semibold text-[#1C1917]">
+            <label htmlFor="adm-sdms" className="block text-sm font-semibold text-[#1e293b]">
               {t.admissions.sdmsCode} <span className="text-red-600 font-bold">*</span>
             </label>
             <input
@@ -519,10 +547,10 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
               onChange={(e) => updateField('sdmsCode', e.target.value)}
               placeholder="e.g., 120408XXXXXX"
               className={`${inputBase} tabular-nums ${
-                errors.sdmsCode ? 'border-red-600' : 'border-[#D97706]/50'
+                errors.sdmsCode ? 'border-red-600' : 'border-[#11a99d]/50'
               }`}
             />
-            <p className="mt-1.5 text-xs leading-relaxed text-[#78350F]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#006d77]">
               {t.admissions.sdmsHelper}
             </p>
             {errors.sdmsCode && (
@@ -534,7 +562,7 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="adm-prevSchool" className="block text-sm font-semibold text-[#1C1917]">
+              <label htmlFor="adm-prevSchool" className="block text-sm font-semibold text-[#1e293b]">
                 {t.admissions.previousSchool} <span className="text-red-600">*</span>
               </label>
               <input
@@ -544,7 +572,7 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
                 onChange={(e) => updateField('previousSchool', e.target.value)}
                 placeholder="Name of previous school"
                 className={`${inputBase} ${
-                  errors.previousSchool ? 'border-red-600' : 'border-[#D97706]/40'
+                  errors.previousSchool ? 'border-red-600' : 'border-[#11a99d]/40'
                 }`}
               />
               {errors.previousSchool && (
@@ -555,7 +583,7 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
             </div>
 
             <div>
-              <label htmlFor="adm-lastGrade" className="block text-sm font-semibold text-[#1C1917]">
+              <label htmlFor="adm-lastGrade" className="block text-sm font-semibold text-[#1e293b]">
                 {t.admissions.lastGrade} <span className="text-red-600">*</span>
               </label>
               <input
@@ -565,7 +593,7 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
                 onChange={(e) => updateField('lastGrade', e.target.value)}
                 placeholder="e.g., Primary 3"
                 className={`${inputBase} ${
-                  errors.lastGrade ? 'border-red-600' : 'border-[#D97706]/40'
+                  errors.lastGrade ? 'border-red-600' : 'border-[#11a99d]/40'
                 }`}
               />
               {errors.lastGrade && (
@@ -580,7 +608,7 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
 
       {/* Conditional File Upload */}
       <div>
-        <label htmlFor="adm-file" className="block text-sm font-semibold text-[#1C1917]">
+        <label htmlFor="adm-file" className="block text-sm font-semibold text-[#1e293b]">
           {form.admissionType === 'new'
             ? t.admissions.birthCertUpload
             : t.admissions.reportCardUpload}{' '}
@@ -591,12 +619,12 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
           className={`mt-1.5 flex min-h-[58px] cursor-pointer items-center gap-3 rounded-xl border border-dashed px-4 py-3 transition-colors ${
             errors.attachmentName
               ? 'border-red-500 bg-red-50/40'
-              : 'border-[#1B4332]/35 bg-[#FAF8F5] hover:bg-[#E9F0EC]/50'
+              : 'border-[#006d77]/35 bg-[#ecf5f5] hover:bg-[#ecf5f5]/50'
           }`}
         >
-          <Upload className="w-5 h-5 text-[#1B4332] shrink-0" aria-hidden="true" />
+          <Upload className="w-5 h-5 text-[#006d77] shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-[#1C1917] truncate">
+            <p className="text-sm font-medium text-[#1e293b] truncate">
               {form.attachmentName || 'Click to choose PDF, JPG, or PNG (max 5 MB)'}
             </p>
           </div>
@@ -618,7 +646,7 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
       {/* Parent Info */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div>
-          <label htmlFor="adm-parentName" className="block text-sm font-semibold text-[#1C1917]">
+          <label htmlFor="adm-parentName" className="block text-sm font-semibold text-[#1e293b]">
             {t.admissions.parentName} <span className="text-red-600">*</span>
           </label>
           <input
@@ -627,7 +655,7 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
             value={form.parentName}
             onChange={(e) => updateField('parentName', e.target.value)}
             placeholder="Full name"
-            className={`${inputBase} ${errors.parentName ? 'border-red-500' : 'border-[#D6CFC2]'}`}
+            className={`${inputBase} ${errors.parentName ? 'border-red-500' : 'border-[#cbd5e1]'}`}
           />
           {errors.parentName && (
             <p role="alert" className="mt-1.5 text-xs font-medium text-red-600">
@@ -637,7 +665,7 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
         </div>
 
         <div>
-          <label htmlFor="adm-parentPhone" className="block text-sm font-semibold text-[#1C1917]">
+          <label htmlFor="adm-parentPhone" className="block text-sm font-semibold text-[#1e293b]">
             {t.admissions.parentPhone} <span className="text-red-600">*</span>
           </label>
           <input
@@ -647,7 +675,7 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
             onChange={(e) => updateField('parentPhone', e.target.value)}
             placeholder="+250 788 123 456"
             className={`${inputBase} tabular-nums ${
-              errors.parentPhone ? 'border-red-500' : 'border-[#D6CFC2]'
+              errors.parentPhone ? 'border-red-500' : 'border-[#cbd5e1]'
             }`}
           />
           {errors.parentPhone && (
@@ -656,11 +684,30 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
             </p>
           )}
         </div>
+
+        <div className="md:col-span-2">
+          <label htmlFor="adm-parentEmail" className="block text-sm font-semibold text-[#1e293b]">
+            Parent / Guardian Email <span className="font-normal text-[#64748b]">(optional)</span>
+          </label>
+          <input
+            id="adm-parentEmail"
+            type="email"
+            value={form.parentEmail}
+            onChange={(e) => updateField('parentEmail', e.target.value)}
+            placeholder="parent@example.com"
+            className={`${inputBase} ${errors.parentEmail ? 'border-red-500' : 'border-[#cbd5e1]'}`}
+          />
+          {errors.parentEmail && (
+            <p role="alert" className="mt-1.5 text-xs font-medium text-red-600">
+              {errors.parentEmail}
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Notes */}
       <div>
-        <label htmlFor="adm-notes" className="block text-sm font-semibold text-[#1C1917]">
+        <label htmlFor="adm-notes" className="block text-sm font-semibold text-[#1e293b]">
           {t.admissions.notes}
         </label>
         <textarea
@@ -669,25 +716,25 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
           value={form.notes}
           onChange={(e) => updateField('notes', e.target.value)}
           placeholder="Preferred term start date, sibling enrollment, or learner support notes..."
-          className="mt-1.5 block w-full rounded-xl border border-[#D6CFC2] bg-white px-4 py-3 text-[15px] text-[#1C1917] focus:border-[#1B4332]"
+          className="mt-1.5 block w-full rounded-xl border border-[#cbd5e1] bg-white px-4 py-3 text-[15px] text-[#1e293b] focus:border-[#006d77]"
         />
       </div>
 
       {/* Rwanda Law N° 058/2021 Data Privacy Consent */}
-      <div className="rounded-xl border border-[#E5DFD3] bg-[#FAF8F5] p-4">
+      <div className="rounded-xl border border-[#d4e4e3] bg-[#ecf5f5] p-4">
         <label className="flex items-start gap-3 cursor-pointer">
           <input
             type="checkbox"
             checked={form.privacyConsent}
             onChange={(e) => updateField('privacyConsent', e.target.checked)}
-            className="mt-1 h-4 w-4 accent-[#1B4332] shrink-0"
+            className="mt-1 h-4 w-4 accent-[#006d77] shrink-0"
           />
-          <span className="text-xs leading-relaxed text-[#1C1917]">
+          <span className="text-xs leading-relaxed text-[#1e293b]">
             {t.admissions.privacyConsentPrefix}
             <button
               type="button"
               onClick={() => navigate('/privacy')}
-              className="underline font-semibold text-[#1B4332] hover:text-[#B45309] cursor-pointer"
+              className="underline font-semibold text-[#006d77] hover:text-[#11a99d] cursor-pointer"
             >
               {t.admissions.privacyConsentLink}
             </button>
@@ -708,11 +755,11 @@ export function AdmissionForm({ preselectedClass }: { preselectedClass?: string 
         </p>
       )}
 
-      <div className="flex justify-end border-t border-[#E5DFD3] pt-5">
+      <div className="flex justify-end border-t border-[#d4e4e3] pt-5">
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-[#1B4332] px-8 py-3.5 text-sm font-semibold text-[#FAF8F5] hover:bg-[#143326] disabled:opacity-60 transition-colors cursor-pointer"
+          className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-[#006d77] px-8 py-3.5 text-sm font-semibold text-[#ecf5f5] hover:bg-[#005259] disabled:opacity-60 transition-colors cursor-pointer"
         >
           <MessageCircle className="w-4 h-4" aria-hidden="true" />
           {submitting ? 'Submitting...' : t.admissions.submitBtn}
