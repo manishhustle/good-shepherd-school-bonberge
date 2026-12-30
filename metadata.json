@@ -1,6 +1,0 @@
-{
-  "name": "Good Shepherd Nursery & Primary School",
-  "description": "Official website for Good Shepherd Nursery & Primary School in Nyabisindu, Remera, Kigali (NESA Code: 121302) featuring academic programs, campus life, SDMS transfer admissions, and interactive campus map.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
